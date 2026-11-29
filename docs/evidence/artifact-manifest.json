@@ -1,0 +1,121 @@
+{
+  "scope": "File integrity, not a digital signature or external attestation.",
+  "files": {
+    "data/airports.csv": {
+      "bytes": 12765913,
+      "sha256": "5bdf57b6b57221cdd4f527aab5d052a08553af7d2a808425b98765e9e144bc52"
+    },
+    "data/fixtures/accepted.edi": {
+      "bytes": 600,
+      "sha256": "35189c9c57907d85aac97f7591a7f661260beeaa70053582df24c94e5f6d3832"
+    },
+    "data/fixtures/canonical.json": {
+      "bytes": 1151,
+      "sha256": "1690d8ba1600521df6340884b1ad6f05a169bb24427aa8950a39fdbfdd7fb6e1"
+    },
+    "data/fixtures/control-conflict.edi": {
+      "bytes": 600,
+      "sha256": "3b40f5cddbbfcd49ef1e9fe69d8812899496f785f3e2d42c67fa9958b741a180"
+    },
+    "data/fixtures/corrected.edi": {
+      "bytes": 600,
+      "sha256": "d71fa5da5bd5f4a7c9189d1a92c56ed00261a1a7c6411436b8df1cd0942a5b90"
+    },
+    "data/fixtures/dangling-release.edi": {
+      "bytes": 598,
+      "sha256": "e804d03f7ccb48921b8462e1686a8872747834dc95e3fd67d60a19a922efdc6b"
+    },
+    "data/fixtures/expected-canonical.json": {
+      "bytes": 1198,
+      "sha256": "00fccef2acff0b281ee4f5e8126428fa8fb5c7a1d28dd8b1f144dc5fff036d9c"
+    },
+    "data/fixtures/manifest.json": {
+      "bytes": 2120,
+      "sha256": "9527261c0eaa7d7530acc786cad389cc46402908a1cca794af8581c90c464fd4"
+    },
+    "data/fixtures/unknown-airport.edi": {
+      "bytes": 600,
+      "sha256": "e33c5ba5e839344e113293b040711efedb4a744a48ef689964c91c6247b277c0"
+    },
+    "data/fixtures/wrong-count.edi": {
+      "bytes": 600,
+      "sha256": "d1df662c73eb54a7b29b4d02967ff27d77e33b9f0494b5af440b816622b3a4f2"
+    },
+    "data/OURAIRPORTS-LICENSE.txt": {
+      "bytes": 1211,
+      "sha256": "6b0382b16279f26ff69014300541967a356a666eb0b91b422f6862f6b7dad17e"
+    },
+    "data/source-manifest.json": {
+      "bytes": 1193,
+      "sha256": "275bffd31cf9573f921eda355a4fad71342f444aa4377ab5db7c3af7f6792e16"
+    },
+    "docs/evidence/browser-checks.json": {
+      "bytes": 936,
+      "sha256": "ab73d5bc939a3604d9096a09a1d9c525ac484124d6b864f23528e6b1b2886fa1"
+    },
+    "docs/evidence/database-snapshot.json": {
+      "bytes": 7398978,
+      "sha256": "1c60ac3444689b33dbca39ff65efc19d745ecc7b6e18ae71f0c3c5fe91c54748"
+    },
+    "docs/evidence/dotnet-checks.json": {
+      "bytes": 222,
+      "sha256": "fdf633922f225d92039966b2eded7e497d05cdd8b060dc39cfb4d8addd45dcf5"
+    },
+    "docs/evidence/experiment.json": {
+      "bytes": 68222,
+      "sha256": "5f08163da78a6bafd9979b326070409fb5a90aa4f5608929a701c7f0992004bb"
+    },
+    "docs/evidence/http-checks.json": {
+      "bytes": 68,
+      "sha256": "0682980f33dce1de0b4b57664f6934dcbd351e0f4f36480f98d40ee5e9d3f689"
+    },
+    "docs/evidence/independent-verification.json": {
+      "bytes": 551,
+      "sha256": "0ad3cb95572973689f9d8a3dd784401ac6274d43f969110aa2fe5d080952d27e"
+    },
+    "docs/evidence/mutation-checks.json": {
+      "bytes": 70,
+      "sha256": "8a52985b18159473bea8cd52fa0f270c1151a5d2c9fa0b265a825d1d26e5590a"
+    },
+    "docs/evidence/validation-summary.json": {
+      "bytes": 1297,
+      "sha256": "c8d6799dac989baf82a5c7f5aa593091a60e1ceff3b45158c8aa10bd1b731ca6"
+    },
+    "docs/media/operator-walkthrough.mp4": {
+      "bytes": 1809261,
+      "sha256": "56b82b9c2e199a7e6efc0d66de5fedb0216e1931caa3177efeb8b74f986ddb69"
+    },
+    "docs/media/operator-walkthrough.webm": {
+      "bytes": 1513807,
+      "sha256": "3aefe9caf9673f347b5e3576c90105d296797e6df41ec8459e65c0ee6ca0194b"
+    },
+    "docs/screenshots/acceptance-boundary.png": {
+      "bytes": 106272,
+      "sha256": "f564c712c8edaa0207dec578017d6ff06acc61bf2a4efa32fdc2e224b232e6e0"
+    },
+    "docs/screenshots/airport-reference.png": {
+      "bytes": 71123,
+      "sha256": "5c3053b5171145afc57f2bfdf4e0f98958f33a9261207e37be682cfae52e86dc"
+    },
+    "docs/screenshots/interchange-inspector.png": {
+      "bytes": 146256,
+      "sha256": "370d154ed004dc544495dfb5b32cc83eac5e92c54198305290a2489a387714b9"
+    },
+    "docs/screenshots/mobile-inspector.png": {
+      "bytes": 122986,
+      "sha256": "10b34bafe33bc3599e0d552149ff403632e6284ddb9a477fa2af5518c7a425f7"
+    },
+    "docs/screenshots/quarantine-diagnostic.png": {
+      "bytes": 118813,
+      "sha256": "fa51abd199270669f2e9d9ad40a2f7006600ca99f83771dd3d670fa12a40539f"
+    },
+    "docs/screenshots/receipt-ledger.png": {
+      "bytes": 41460,
+      "sha256": "f7310088af943c794093406a6027fe40956429e483a03879e6c1167733967320"
+    },
+    "docs/screenshots/reviewed-receipt.png": {
+      "bytes": 139992,
+      "sha256": "505da58d506dc54b0d23d313788542060757c6af871c4ffc5c9c6e9ab34386b6"
+    }
+  }
+}

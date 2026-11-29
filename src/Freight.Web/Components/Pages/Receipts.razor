@@ -1,0 +1,65 @@
+@page "/receipts"
+@page "/receipts/{Id:guid}"
+@inject ReceiptStore Store
+@inject Inspector Inspector
+@inject NavigationManager Navigation
+<PageTitle>Freight · Receipt ledger</PageTitle>
+@if (Id is null)
+{
+    <div class="page-heading"><div><span class="eyebrow">DURABLE INGRESS</span><h1>Receipt ledger</h1></div><button class="secondary" @onclick="Reload">Refresh receipts</button></div>
+    <div class="ledger-tools"><div class="filter-tabs" aria-label="Receipt filter">@foreach (string state in new[] { "All", "Accepted", "Duplicate", "Quarantined" }) { <button class="@(filter == state ? "active" : "")" @onclick="() => filter = state">@state</button> }</div><span>Latest @receipts.Count receipts</span></div>
+    <div class="ledger-table"><table><thead><tr><th>Outcome</th><th>Request key</th><th>Format</th><th>Recorded UTC</th><th>Review</th><th>Receipt</th></tr></thead><tbody>
+    @foreach (ReceiptSummary receipt in receipts.Where(r => filter == "All" || r.State == filter))
+    {
+        <tr><td><span class="status @receipt.State.ToLowerInvariant()">@receipt.State</span></td><td><button class="table-link" @onclick="() => Open(receipt.Id)">@receipt.RequestKey</button></td><td>@receipt.Format</td><td>@receipt.RecordedAt.ToString("HH:mm:ss.fff")</td><td>@(receipt.State == "Quarantined" ? receipt.ReviewState : "—")</td><td><a href="@($"/receipts/{receipt.Id}")">@receipt.Id.ToString()[..8]</a></td></tr>
+    }
+    </tbody></table></div>
+    @if (receipts.Count == 0) { <p class="empty-state">No receipts recorded. Open the inspector to submit a fixture.</p> }
+}
+else if (detail is not null && inspection is not null)
+{
+    <div class="breadcrumb"><a href="/receipts">Receipts</a><span>/ @detail.Receipt.Id.ToString()[..8]</span></div>
+    <div class="page-heading receipt-heading"><div><span class="eyebrow">@detail.Receipt.RequestKey</span><h1>@(detail.Canonical?.ControlReference ?? "Quarantined wire")</h1></div><span class="status large @detail.Receipt.State.ToLowerInvariant()">@detail.Receipt.State</span></div>
+    <div class="receipt-meta"><span>Recorded <b>@detail.Receipt.RecordedAt.ToString("yyyy-MM-dd HH:mm:ss.fff") UTC</b></span><span>Version <code>@detail.Receipt.Version</code></span><a href="@($"/api/receipts/{detail.Receipt.Id}/raw")">Download original bytes</a><a href="@($"/api/receipts/{detail.Receipt.Id}")">Receipt JSON</a></div>
+    <InspectionView Inspection="inspection" Raw="@RawText" />
+    <div class="review-and-audit">
+        <section class="audit-section"><h2>Audit trail</h2>@foreach (AuditEntry entry in detail.Audit) { <div class="audit-row"><time>@entry.RecordedAt.ToString("HH:mm:ss.fff")</time><div><strong>@entry.Action</strong><span>@entry.Actor · @entry.Detail</span></div></div> }</section>
+        @if (detail.Receipt.State == "Quarantined")
+        {
+            <section class="review-section"><h2>Quarantine review</h2>
+            @if (detail.Receipt.ReviewState == "Unreviewed") { <label>Local test actor<input @bind="actor" maxlength="40" /></label><label>Review note<input @bind="note" maxlength="200" /></label><button class="primary" @onclick="Acknowledge" disabled="@busy">Acknowledge this version</button><p>Acknowledgement preserves the rejected wire. Submit corrected bytes separately.</p> }
+            else { <span class="status accepted">Acknowledged</span><p>@detail.Receipt.ReviewedBy</p><p>@detail.Receipt.ReviewNote</p> }
+            </section>
+        }
+    </div>
+}
+else if (Id is not null && error is null) { <p class="empty-state">Loading receipt…</p> }
+@if (error is not null) { <div class="alert" role="alert">@error</div> }
+
+@code {
+    [Parameter] public Guid? Id { get; set; }
+    private IReadOnlyList<ReceiptSummary> receipts = [];
+    private ReceiptDetail? detail;
+    private Inspection? inspection;
+    private string filter = "All", actor = "LOCAL_TEST_REVIEWER", note = "Count mismatch reviewed; corrected fixture submitted separately.";
+    private string? error;
+    private bool busy;
+    private string RawText => detail is null ? "" : (detail.Receipt.Format == "json" ? Encoding.UTF8 : Encoding.Latin1).GetString(detail.Raw);
+    protected override async Task OnParametersSetAsync() => await Reload();
+    private void Open(Guid id) => Navigation.NavigateTo("/receipts/" + id);
+    private async Task Reload()
+    {
+        error = null;
+        try { if (Id is null) { receipts = await Store.ListAsync(); detail = null; } else { detail = await Store.GetAsync(Id.Value); if (detail is null) error = "Receipt not found."; else inspection = Inspector.Inspect(detail.Raw, detail.Receipt.Format) with { Diagnostics = detail.Diagnostics }; } }
+        catch (Microsoft.Data.SqlClient.SqlException) { error = "SQL Server is unavailable. Refresh after recovery."; }
+    }
+    private async Task Acknowledge()
+    {
+        if (detail is null) return; busy = true; error = null;
+        try { await Store.AcknowledgeAsync(detail.Receipt.Id, detail.Receipt.Version, actor, note); await Reload(); }
+        catch (Microsoft.Data.SqlClient.SqlException failure) when (failure.Number == 51002) { error = "Another review changed this receipt. Refresh and inspect the current version."; }
+        catch (Microsoft.Data.SqlClient.SqlException) { error = "SQL Server is unavailable. Refresh before trying again."; }
+        catch (ArgumentException failure) { error = failure.Message; }
+        finally { busy = false; }
+    }
+}

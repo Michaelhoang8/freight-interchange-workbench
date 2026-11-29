@@ -1,0 +1,10 @@
+.runtime/
+**/bin/
+**/obj/
+**/TestResults/
+__pycache__/
+node_modules/
+test-results/
+playwright-report/
+*.user
+.env

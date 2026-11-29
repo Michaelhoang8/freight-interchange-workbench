@@ -1,0 +1,33 @@
+{
+  "validated_at_utc": "2026-11-29T06:14:52.659641+00:00",
+  "status": "passed",
+  "local_execution": "Windows 11, .NET SDK 10.0.404, actual SQL Server Developer Linux container",
+  "parser_tests": 41,
+  "sql_integration_tests": 9,
+  "http_tests": 10,
+  "oracle_tests": 15,
+  "corruption_cases_rejected": 14,
+  "browser_checks": 16,
+  "measured_scenarios": 6,
+  "source_reference_rows": 86402,
+  "source_reference_fields_per_row": 11,
+  "nuget_locked_restore": "passed",
+  "build_warnings": 0,
+  "build_errors": 0,
+  "local_document_links": "passed",
+  "media": {
+    "screenshots": 7,
+    "webm_seconds": 13.88,
+    "mp4_seconds": 13.88,
+    "dimensions": "1512x1040",
+    "source": "actual automated Blazor interactions"
+  },
+  "cleanup": {
+    "app_listeners_8817_8818_8819": "none",
+    "owned_sql_container": "stopped, volume retained",
+    "other_containers": "untouched"
+  },
+  "ci": "Workflow authored for ubuntu-24.04 with actual SQL container and browser; remote run is pending repository publication.",
+  "storage_input_boundary_tests": 5,
+  "independent_review": "Five storage input boundary regressions added after reproducing trailing-LF acceptance. Full SQL, process-kill, HTTP, independent-reference and browser validation rerun after the fix."
+}

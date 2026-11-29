@@ -1,0 +1,17 @@
+{
+  "public_reference_rows": 86402,
+  "receipts_verified": 1683,
+  "interchanges_verified": 1568,
+  "shipment_rows_verified": 3136,
+  "goods_rows_verified": 3136,
+  "raw_and_canonical_hashes": true,
+  "independent_wire_projection": true,
+  "recovery_invariants": true,
+  "live_sql_reference_comparison": {
+    "rows_compared": 86402,
+    "fields_per_row": 11,
+    "source_sha256": "5bdf57b6b57221cdd4f527aab5d052a08553af7d2a808425b98765e9e144bc52",
+    "all_equal": true
+  },
+  "verified_at_utc": "2026-11-29T06:13:34.856397+00:00"
+}

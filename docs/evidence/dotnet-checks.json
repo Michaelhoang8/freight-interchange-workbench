@@ -1,0 +1,14 @@
+{
+  "Freight.Tests": {
+    "total": 41,
+    "executed": 41,
+    "passed": 41,
+    "failed": 0
+  },
+  "Freight.IntegrationTests": {
+    "total": 14,
+    "executed": 14,
+    "passed": 14,
+    "failed": 0
+  }
+}
