@@ -1,3 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
-  <ItemGroup><ProjectReference Include="../Freight.Storage/Freight.Storage.csproj" /></ItemGroup>
-</Project>

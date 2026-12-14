@@ -2,7 +2,9 @@
 
 C#/.NET, Blazor and SQL Server integration lab for inspecting transport instructions, preserving rejected messages, and accepting valid interchanges without duplicate shipment effects.
 
-![Interactive wire inspector](docs/screenshots/interchange-inspector.png)
+![A freight message decoded segment by segment, with the airport lookup and validation checks](docs/screenshots/readme-hero.png)
+
+<sub>[Full screen](docs/screenshots/interchange-inspector.png)</sub>
 
 The inspector shows the original wire, byte offsets, decoded fields and reference matches together. Selecting a diagnostic jumps to the offending segment. Accepted receipts, duplicates and quarantined wires remain separately auditable; acknowledging a quarantine never silently accepts it.
 
