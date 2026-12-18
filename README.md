@@ -64,12 +64,8 @@ Stop the interactive server before running the full validation command. On Windo
 
 ## Job reference
 
-Built around the C#/.NET, Blazor, API integration and SQL Server responsibilities in Descartes' [official .Net Developer posting](https://jobs.descartes.com/job/Waterloo-_Net-Developer-ON-N2V-1C6/607119817/), verified on 29 November 2026. The posting names Waterloo, Ontario and asks for two or more years of relevant professional experience. Role-specific remote availability and Alberta eligibility were not established.
-
-This is an independent portfolio exercise, not employer work. [Exact role mapping](docs/job-source.json) distinguishes the implemented scope from Azure, production authentication, AI and other unimplemented responsibilities.
-
 ## Technical notes
 
-[Architecture and transaction boundary](docs/ARCHITECTURE.md) · [Restricted protocol contract](docs/PROTOCOL.md) · [Threat model and limits](docs/THREAT-MODEL.md) · [Sources and licences](docs/PROVENANCE.md) · [Interview guide](docs/INTERVIEW.md)
+[Architecture and transaction boundary](docs/ARCHITECTURE.md) · [Restricted protocol contract](docs/PROTOCOL.md) · [Threat model and limits](docs/THREAT-MODEL.md) · [Sources and licences](docs/PROVENANCE.md)
 
 Source code is MIT-licensed. OurAirports reference data retains its public-domain licence. Third-party tools retain their own terms.
