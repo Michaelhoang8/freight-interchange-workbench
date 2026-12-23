@@ -62,8 +62,6 @@ python scripts/lab.py stop
 
 Stop the interactive server before running the full validation command. On Windows, an isolated Python environment is recommended; the validation script uses .runtime/browser-env when present. The [runbook](docs/RUNBOOK.md) covers setup, individual checks, API requests, recovery and cleanup.
 
-## Job reference
-
 ## Technical notes
 
 [Architecture and transaction boundary](docs/ARCHITECTURE.md) · [Restricted protocol contract](docs/PROTOCOL.md) · [Threat model and limits](docs/THREAT-MODEL.md) · [Sources and licences](docs/PROVENANCE.md)
