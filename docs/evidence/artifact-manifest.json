@@ -1,6 +1,10 @@
 {
   "scope": "File integrity, not a digital signature or external attestation.",
   "files": {
+    "data/OURAIRPORTS-LICENSE.txt": {
+      "bytes": 1211,
+      "sha256": "6b0382b16279f26ff69014300541967a356a666eb0b91b422f6862f6b7dad17e"
+    },
     "data/airports.csv": {
       "bytes": 12765913,
       "sha256": "5bdf57b6b57221cdd4f527aab5d052a08553af7d2a808425b98765e9e144bc52"
@@ -40,10 +44,6 @@
     "data/fixtures/wrong-count.edi": {
       "bytes": 600,
       "sha256": "d1df662c73eb54a7b29b4d02967ff27d77e33b9f0494b5af440b816622b3a4f2"
-    },
-    "data/OURAIRPORTS-LICENSE.txt": {
-      "bytes": 1211,
-      "sha256": "6b0382b16279f26ff69014300541967a356a666eb0b91b422f6862f6b7dad17e"
     },
     "data/source-manifest.json": {
       "bytes": 1193,
@@ -108,6 +108,10 @@
     "docs/screenshots/quarantine-diagnostic.png": {
       "bytes": 118813,
       "sha256": "fa51abd199270669f2e9d9ad40a2f7006600ca99f83771dd3d670fa12a40539f"
+    },
+    "docs/screenshots/readme-hero.png": {
+      "bytes": 110786,
+      "sha256": "67bae457ec85d21a2e2e1a71f7d78748f8ab87c6fbad515041c23cd83ce35e51"
     },
     "docs/screenshots/receipt-ledger.png": {
       "bytes": 41460,
