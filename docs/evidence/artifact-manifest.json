@@ -70,12 +70,12 @@
       "sha256": "0682980f33dce1de0b4b57664f6934dcbd351e0f4f36480f98d40ee5e9d3f689"
     },
     "docs/evidence/independent-verification.json": {
-      "bytes": 551,
-      "sha256": "0ad3cb95572973689f9d8a3dd784401ac6274d43f969110aa2fe5d080952d27e"
+      "bytes": 327,
+      "sha256": "0f42e63effe8b56d212d365b7f630456b83a6967f76a72a9ee010fffab1b16f3"
     },
     "docs/evidence/mutation-checks.json": {
-      "bytes": 70,
-      "sha256": "8a52985b18159473bea8cd52fa0f270c1151a5d2c9fa0b265a825d1d26e5590a"
+      "bytes": 65,
+      "sha256": "7846f34b07b98153a5ebc41880cd29de35d74fc1af58b12420632eb89a2d386e"
     },
     "docs/evidence/validation-summary.json": {
       "bytes": 1297,
