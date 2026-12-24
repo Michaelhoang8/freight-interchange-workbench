@@ -1,0 +1,58 @@
+[
+  {
+    "file": "accepted.edi",
+    "purpose": "Two fictional shipments using real Canadian IATA references",
+    "expected_seed_state": "Accepted",
+    "bytes": 600,
+    "sha256": "35189c9c57907d85aac97f7591a7f661260beeaa70053582df24c94e5f6d3832",
+    "scope": "Generated fictional test traffic"
+  },
+  {
+    "file": "canonical.json",
+    "purpose": "Same semantics delivered as JSON",
+    "expected_seed_state": "Duplicate",
+    "bytes": 1151,
+    "sha256": "1690d8ba1600521df6340884b1ad6f05a169bb24427aa8950a39fdbfdd7fb6e1",
+    "scope": "Generated fictional test traffic"
+  },
+  {
+    "file": "wrong-count.edi",
+    "purpose": "Incorrect message segment count",
+    "expected_seed_state": "Quarantined",
+    "bytes": 600,
+    "sha256": "d1df662c73eb54a7b29b4d02967ff27d77e33b9f0494b5af440b816622b3a4f2",
+    "scope": "Generated fictional test traffic"
+  },
+  {
+    "file": "unknown-airport.edi",
+    "purpose": "Unrecognized endpoint in pinned reference",
+    "expected_seed_state": "Quarantined",
+    "bytes": 600,
+    "sha256": "e33c5ba5e839344e113293b040711efedb4a744a48ef689964c91c6247b277c0",
+    "scope": "Generated fictional test traffic"
+  },
+  {
+    "file": "control-conflict.edi",
+    "purpose": "Previously accepted control reference with changed goods mass",
+    "expected_seed_state": "Quarantined",
+    "bytes": 600,
+    "sha256": "3b40f5cddbbfcd49ef1e9fe69d8812899496f785f3e2d42c67fa9958b741a180",
+    "scope": "Generated fictional test traffic"
+  },
+  {
+    "file": "corrected.edi",
+    "purpose": "Reviewed fixture with a fresh control reference",
+    "expected_seed_state": "Accepted",
+    "bytes": 600,
+    "sha256": "d71fa5da5bd5f4a7c9189d1a92c56ed00261a1a7c6411436b8df1cd0942a5b90",
+    "scope": "Generated fictional test traffic"
+  },
+  {
+    "file": "dangling-release.edi",
+    "purpose": "Truncated wire ending in a release character",
+    "expected_seed_state": "Quarantined",
+    "bytes": 598,
+    "sha256": "e804d03f7ccb48921b8462e1686a8872747834dc95e3fd67d60a19a922efdc6b",
+    "scope": "Generated fictional test traffic"
+  }
+]

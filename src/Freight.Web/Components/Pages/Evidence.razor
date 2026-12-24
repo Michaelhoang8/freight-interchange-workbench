@@ -1,0 +1,23 @@
+@page "/evidence"
+@inject ProjectFiles Files
+<PageTitle>Freight · Measured evidence</PageTitle>
+<div class="page-heading"><div><span class="eyebrow">REPRODUCIBLE LOCAL EXPERIMENT</span><h1>Acceptance boundary</h1></div><a class="secondary link-button" href="/api/evidence">Experiment JSON</a></div>
+@if (evidence is null)
+{
+    <p class="empty-state">No experiment has been recorded in this checkout. Run scripts/experiment.py to collect actual observations.</p>
+}
+else
+{
+    <div class="boundary-diagram"><div><span>WIRE INPUT</span><strong>Parse & validate</strong><small>Bounded partner profile</small></div><i aria-hidden="true"></i><div><span>SQL TRANSACTION</span><strong>Accept or quarantine</strong><small>Idempotent request & control keys</small></div><i aria-hidden="true"></i><div><span>COMMITTED OUTPUT</span><strong>Receipt & audit</strong><small>Shipment rows only on acceptance</small></div></div>
+    <div class="evidence-heading"><h2>Observed scenarios</h2><span>@evidence.Value.GetProperty("generated_at_utc").GetString()</span></div>
+    @foreach (JsonElement scenario in evidence.Value.GetProperty("scenarios").EnumerateArray())
+    {
+        <article class="scenario"><span class="scenario-result">@scenario.GetProperty("status").GetString()</span><div><h3>@scenario.GetProperty("name").GetString()</h3><p>@scenario.GetProperty("detail").GetString()</p></div><code>@scenario.GetProperty("duration_ms").GetDouble().ToString("N1") ms</code></article>
+    }
+    <div class="evidence-limits"><h2>Measurement scope</h2><p>One local SQL Server Developer container. Generated test traffic, real airport references. A process/container restart tests transaction recovery; it does not establish power-loss durability or production capacity.</p></div>
+}
+
+@code {
+    private JsonElement? evidence;
+    protected override async Task OnInitializedAsync() { string path = Path.Combine(Files.Root, "docs/evidence/experiment.json"); if (System.IO.File.Exists(path)) { using JsonDocument document = JsonDocument.Parse(await System.IO.File.ReadAllTextAsync(path)); evidence = document.RootElement.Clone(); } }
+}

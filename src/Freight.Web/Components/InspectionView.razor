@@ -1,0 +1,92 @@
+@inject AirportCatalog Catalog
+<div class="inspection-grid">
+    <section class="wire-pane" aria-label="Wire message">
+        <div class="pane-heading"><h2>@(Inspection.Format == "json" ? "EDI preview" : "Wire message")</h2><span>@Inspection.Segments.Count segments</span></div>
+        @if (Inspection.Format == "json") { <p class="pane-note">Offsets refer to the normalized EDI preview.</p> }
+        <div class="wire-scroll">
+            @if (Preview.StartsWith("UNA", StringComparison.Ordinal)) { <div class="wire-line una"><span>0000</span><b>UNA</b><code>@Preview.Substring(3, Math.Min(6, Preview.Length - 3))</code></div> }
+            @for (int i = 0; i < Inspection.Segments.Count; i++)
+            {
+                int index = i; EdiSegment wireSegment = Inspection.Segments[i];
+                bool error = Inspection.Diagnostics.Any(d => d.Offset >= wireSegment.Offset && d.Offset < wireSegment.Offset + wireSegment.Length);
+                <button class="wire-line @(index == selected ? "selected" : "") @(error ? "has-error" : "")" @onclick="() => Select(index)" aria-label="Inspect @wireSegment.Tag at byte @wireSegment.Offset">
+                    <span>@wireSegment.Offset.ToString("X4")</span><b>@wireSegment.Tag</b><code>@SegmentTail(wireSegment)</code>
+                </button>
+            }
+            @if (Inspection.Segments.Count == 0) { <pre class="wire-fallback">@Raw</pre> }
+        </div>
+        <div class="wire-bottom"><span>ISO-8859-1 · UNOC:3</span><span>Original byte offsets</span></div>
+    </section>
+    <section class="decoded-pane" aria-label="Decoded segment">
+        <div class="pane-heading"><h2>Decoded fields</h2><span>@(Segment?.Tag ?? "No segment")</span></div>
+        @if (Segment is { } segment)
+        {
+            <div class="segment-title"><span class="segment-code">@segment.Tag</span><h3>@Title(segment.Tag)</h3><p>Bytes @segment.Offset–@(segment.Offset + segment.Length - 1)</p></div>
+            <div class="fields-table">
+                @for (int i = 0; i < segment.Elements.Count; i++)
+                {
+                    int element = i + 1;
+                    <div class="field-row"><span>Element @element</span><div>
+                        @foreach (EdiComponent component in segment.Elements[i].Components)
+                        { <code class="component @(component.Value.Length == 0 ? "empty" : "")">@(component.Value.Length == 0 ? "empty" : component.Value)</code> }
+                    </div></div>
+                }
+            </div>
+            @if (segment.Tag == "LOC" && segment.Elements.Count > 1)
+            {
+                string iata = segment.Elements[1].Components[0].Value;
+                IReadOnlyList<Airport> airports = Catalog.Find(iata);
+                <div class="reference-match"><span class="eyebrow">REFERENCE LOOKUP</span><strong>@iata <small>@airports.Count match(es)</small></strong>
+                    @foreach (Airport airport in airports.Take(3)) { <p>@airport.Name <span>@airport.Country · @airport.Type.Replace('_', ' ')</span></p> }
+                    @if (airports.Count == 0) { <p>No matching airport in the frozen reference.</p> }
+                </div>
+            }
+        }
+        @if (Inspection.Interchange is { } interchange)
+        {
+            <div class="shipment-outline"><span class="eyebrow">MESSAGE CONTENTS</span>
+                @foreach (Shipment shipment in interchange.Messages.Take(4))
+                {
+                    <div class="shipment-row"><span>@shipment.Reference</span><strong>@shipment.Origin <i aria-hidden="true"></i> @shipment.Destination</strong><small>@shipment.DeclaredPackages cartons · @shipment.Goods.Sum(g => decimal.Parse(g.GrossKg, CultureInfo.InvariantCulture)).ToString("0.###", CultureInfo.InvariantCulture) kg</small></div>
+                }
+            </div>
+        }
+    </section>
+    <aside class="checks-pane" aria-label="Validation results">
+        <div class="pane-heading"><h2>Validation</h2><span class="verdict @(Inspection.Valid ? "pass" : "fail")">@(Inspection.Valid ? "PASS" : "HOLD")</span></div>
+        @if (Inspection.Diagnostics.Count > 0)
+        {
+            <div class="diagnostic-count">@Inspection.Diagnostics.Count <span>issue@(Inspection.Diagnostics.Count == 1 ? "" : "s")</span></div>
+            @foreach (Diagnostic diagnostic in Inspection.Diagnostics)
+            {
+                <button class="diagnostic" @onclick="() => Jump(diagnostic)"><strong>@diagnostic.Code.Replace('_', ' ')</strong><span>@diagnostic.Message</span><small>@(diagnostic.Segment ?? "Wire") · byte @diagnostic.Offset</small></button>
+            }
+            <p class="hold-note">Recording preserves this wire in quarantine. It creates no shipment rows.</p>
+        }
+        else
+        {
+            <div class="passed-rule"><b>Envelope</b><span>References and counts match</span></div>
+            <div class="passed-rule"><b>Partner profile</b><span>Segment order and fields valid</span></div>
+            <div class="passed-rule"><b>Packages</b><span>Declared totals reconcile</span></div>
+            <div class="passed-rule"><b>Airports</b><span>Unique supported references</span></div>
+        }
+        <div class="hash-block"><span class="eyebrow">WIRE SHA-256</span><code>@Inspection.WireSha256</code>
+        @if (Inspection.CanonicalSha256 is { } hash) { <span class="eyebrow">CANONICAL SHA-256</span><code>@hash</code> }
+        </div>
+        <a class="plain-link" href="/reference">Inspect reference data</a>
+    </aside>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Inspection Inspection { get; set; } = default!;
+    [Parameter, EditorRequired] public string Raw { get; set; } = "";
+    private int selected;
+    private string previous = "";
+    private string Preview => Inspection.EdiPreview ?? Raw;
+    private EdiSegment? Segment => selected >= 0 && selected < Inspection.Segments.Count ? Inspection.Segments[selected] : null;
+    protected override void OnParametersSet() { if (previous != Inspection.WireSha256) { selected = 0; previous = Inspection.WireSha256; } }
+    private void Select(int index) => selected = index;
+    private void Jump(Diagnostic diagnostic) { int index = Inspection.Segments.ToList().FindIndex(s => diagnostic.Offset >= s.Offset && diagnostic.Offset < s.Offset + s.Length); if (index >= 0) selected = index; }
+    private string SegmentTail(EdiSegment segment) => segment.Offset + segment.Length <= Preview.Length ? Preview.Substring(segment.Offset + 3, Math.Max(0, segment.Length - 3)) : "";
+    private static string Title(string tag) => tag switch { "UNB" => "Interchange envelope", "UNH" => "Message header", "BGM" => "Document identity", "DTM" => "Document date & time", "CNT" => "Declared package count", "LOC" => "Transport endpoint", "NAD" => "Party name", "GID" => "Goods item", "FTX" => "Goods description", "MEA" => "Gross mass", "UNT" => "Message trailer", "UNZ" => "Interchange trailer", _ => "Segment" };
+}

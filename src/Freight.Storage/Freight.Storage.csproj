@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Freight.Core/Freight.Core.csproj" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+    <EmbeddedResource Include="schema.sql" />
+  </ItemGroup>
+</Project>

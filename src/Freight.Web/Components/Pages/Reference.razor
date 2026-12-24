@@ -1,0 +1,31 @@
+@page "/reference"
+@inject ReceiptStore Store
+@inject AirportCatalog Catalog
+<PageTitle>Freight · Airport reference</PageTitle>
+<div class="page-heading"><div><span class="eyebrow">FROZEN PUBLIC REFERENCE</span><h1>Airport lookup</h1></div><span class="profile-label">OURAIRPORTS / PUBLIC DOMAIN</span></div>
+<div class="reference-layout">
+    <section class="reference-search"><label for="iata">IATA code</label><div class="search-row"><input id="iata" maxlength="3" @bind="code" /><button class="primary" @onclick="Lookup">Look up</button></div>
+        <div class="reference-stat"><strong>@Catalog.Airports.Count.ToString("N0")</strong><span>Airport reference records</span></div><div class="reference-stat"><strong>@Catalog.Airports.Count(a => a.Country == "CA").ToString("N0")</strong><span>Records in Canada</span></div>
+        <p>Reference codes and descriptive metadata. These records do not establish cargo service or route availability.</p><a href="/api/source">Pinned source manifest</a>
+    </section>
+    <section class="airport-result" aria-live="polite">
+    @if (error is not null) { <div class="alert">@error</div> }
+    else if (results.Count == 0) { <h2>No reference match</h2><p>@(code) is absent from the pinned snapshot.</p> }
+    @foreach (Airport airport in results.Take(5))
+    {
+        <div class="airport-top"><span class="airport-iata">@airport.Iata</span><span>@airport.Icao <br />@airport.Country / @airport.Region</span></div><h2>@airport.Name</h2>
+        <div class="coordinate-plot" aria-label="Airport coordinate marker"><svg viewBox="0 0 680 220" role="img" aria-label="Latitude @airport.Latitude longitude @airport.Longitude"><defs><pattern id="grid" width="34" height="22" patternUnits="userSpaceOnUse"><path d="M 34 0 L 0 0 0 22" fill="none" stroke="#d6dfe5" stroke-width="1" /></pattern></defs><rect width="680" height="220" fill="url(#grid)" /><path d="M 340 0 L 340 220 M 0 110 L 680 110" stroke="#93aab8" stroke-width="1"/><circle cx="340" cy="110" r="26" fill="#e1f3ec" stroke="#2b8a68" /><circle cx="340" cy="110" r="5" fill="#165c47"/><text x="380" y="105" fill="#183b35">@airport.Iata</text><text x="380" y="129" fill="#53666a">@airport.Latitude.ToString("0.000000", CultureInfo.InvariantCulture), @airport.Longitude.ToString("0.000000", CultureInfo.InvariantCulture)</text></svg><span>Local coordinate marker · schematic, not a geographic map</span></div>
+        <dl class="airport-details"><div><dt>Municipality</dt><dd>@airport.Municipality</dd></div><div><dt>Type</dt><dd>@airport.Type.Replace('_', ' ')</dd></div><div><dt>Source ID</dt><dd>@airport.Id</dd></div><div><dt>Reference identifier</dt><dd>@airport.Ident</dd></div></dl>
+        <a href="@($"https://ourairports.com/airports/{Uri.EscapeDataString(airport.Ident)}/")" target="_blank" rel="noreferrer">Publisher record</a>
+    }
+    @if (results.Count > 1) { <div class="alert">Multiple reference matches. This profile quarantines the endpoint for review.</div> }
+    </section>
+</div>
+
+@code {
+    private string code = "YYC";
+    private IReadOnlyList<Airport> results = [];
+    private string? error;
+    protected override async Task OnInitializedAsync() => await Lookup();
+    private async Task Lookup() { try { code = code.Trim().ToUpperInvariant(); results = await Store.FindAirportAsync(code); error = null; } catch (ArgumentException failure) { error = failure.Message; } catch (Microsoft.Data.SqlClient.SqlException) { error = "SQL Server is unavailable."; } }
+}

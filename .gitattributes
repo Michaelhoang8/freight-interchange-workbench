@@ -1,0 +1,6 @@
+* text=auto eol=lf
+data/** -text
+docs/evidence/** -text
+*.png binary
+*.mp4 binary
+*.webm binary
