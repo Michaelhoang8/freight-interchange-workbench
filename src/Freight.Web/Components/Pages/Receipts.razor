@@ -28,7 +28,7 @@ else if (detail is not null && inspection is not null)
         {
             <section class="review-section"><h2>Look at it</h2>
             @if (detail.Receipt.ReviewState == "Unreviewed") { <label>Your name<input @bind="actor" maxlength="40" /></label><label>What you found<input @bind="note" maxlength="200" /></label><button class="primary" @onclick="Acknowledge" disabled="@busy">Mark as looked at</button><p>It stays on hold either way. Send a fixed one separately.</p> }
-            else { <span class="status accepted">Looked at</span><p>@detail.Receipt.ReviewedBy</p><p>@detail.Receipt.ReviewNote</p> }
+            else { <span class="status accepted">Looked at</span><p>By @Shown(detail.Receipt.ReviewedBy)</p><p>@detail.Receipt.ReviewNote</p> }
             </section>
         }
     </div>
@@ -38,12 +38,19 @@ else if (Id is not null && error is null) { <p class="empty-state">Loading</p> }
 
 @code {
     private static string Word(string state) => state switch { "Quarantined" => "On hold", "Duplicate" => "Had it already", _ => state };
+    // Stored names are plain capitals and marked as belonging to this test setup.
+    private static string Stored(string name)
+    {
+        string plain = System.Text.RegularExpressions.Regex.Replace(name.Trim().ToUpperInvariant(), "[^A-Z0-9]+", "_").Trim('_');
+        return plain.Length == 0 ? throw new ArgumentException("Put your name in first.") : "LOCAL_TEST_" + plain[..Math.Min(29, plain.Length)];
+    }
+    private static string Shown(string? stored) => stored is null ? "" : stored.Replace("LOCAL_TEST_", "", StringComparison.Ordinal).Replace('_', ' ').ToLowerInvariant();
     private static string Did(string action) => action switch { "ReviewAcknowledged" => "Looked at", _ => System.Text.RegularExpressions.Regex.Replace(action, "(?<=[a-z])(?=[A-Z])", " ") };
     [Parameter] public Guid? Id { get; set; }
     private IReadOnlyList<ReceiptSummary> receipts = [];
     private ReceiptDetail? detail;
     private Inspection? inspection;
-    private string filter = "All", actor = "SOMEONE", note = "The line count is wrong. A fixed one is on its way.";
+    private string filter = "All", actor = "Someone", note = "The line count is wrong. A fixed one is on its way.";
     private string? error;
     private bool busy;
     private string RawText => detail is null ? "" : (detail.Receipt.Format == "json" ? Encoding.UTF8 : Encoding.Latin1).GetString(detail.Raw);
@@ -58,7 +65,7 @@ else if (Id is not null && error is null) { <p class="empty-state">Loading</p> }
     private async Task Acknowledge()
     {
         if (detail is null) return; busy = true; error = null;
-        try { await Store.AcknowledgeAsync(detail.Receipt.Id, detail.Receipt.Version, actor, note); await Reload(); }
+        try { await Store.AcknowledgeAsync(detail.Receipt.Id, detail.Receipt.Version, Stored(actor), note); await Reload(); }
         catch (Microsoft.Data.SqlClient.SqlException failure) when (failure.Number == 51002) { error = "Someone else got here first. Refresh to see what they said."; }
         catch (Microsoft.Data.SqlClient.SqlException) { error = "Can’t reach the database. Refresh and try again."; }
         catch (ArgumentException failure) { error = failure.Message; }
