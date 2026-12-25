@@ -1,69 +1,74 @@
-# Freight interchange workbench
+# One wrong number
 
-C#/.NET, Blazor and SQL Server integration lab for inspecting transport instructions, preserving rejected messages, and accepting valid interchanges without duplicate shipment effects.
+Type a long number often enough and you’ll get a digit wrong. So the last digit is a trick: it’s worked out from all the others, and if you slip, it stops adding up. Usually. This shows which numbers let you down.
 
-![A freight message decoded segment by segment, with the airport lookup and validation checks](docs/screenshots/readme-hero.png)
+![A shipping container hanging from a crane. A digit in its number gets changed, and it’s stopped, or it gets away](docs/images/wrong.webp)
 
-<sub>[Full screen](docs/screenshots/interchange-inspector.png)</sub>
+**Try it:** download [`wrong/index.html`](wrong/index.html) and open it. It’s one file and works offline.
 
-The inspector shows the original wire, byte offsets, decoded fields and reference matches together. Selecting a diagnostic jumps to the offending segment. Accepted receipts, duplicates and quarantined wires remain separately auditable; acknowledging a quarantine never silently accepts it.
+Change a digit or swap two, on a shipping container, a barcode or a bank card, and see if anyone notices. The scores come from a C# program that took a million numbers of each kind and made every slip there is in the last seven places.
 
-**Real reference, fictional traffic.** The repository includes a checksum-pinned OurAirports snapshot: **86,402 airport records, including 3,369 Canadian records**. Every shipment, sender, recipient, goods description and load-test message is a generated fixture. Airport codes do not establish cargo service or actual transport activity.
+| | One digit wrong | Two swapped |
+| --- | --- | --- |
+| Shipping container | misses 1 in 64 | misses 1 in 54 |
+| Air cargo | misses 1 in 18 | misses 1 in 18 |
+| Shop barcode | **misses none** | misses 1 in 9 |
+| Bank card | **misses none** | misses 1 in 45 |
+| Old book number | **misses none** | **misses none**, but it sometimes needs an X |
+| Damm’s table, from 2004 | **misses none** | **misses none** |
 
-## What runs
+So if you ever hand out ticket or member numbers, use the last one. The page shows how it works.
 
-- Incremental ISO-8859-1 lexer with UNA separators, release characters, bounded parsing, original byte offsets and deterministic malformed-input diagnostics.
-- A deliberately restricted **IFTMIN D.01B partner profile**, plus canonical JSON through the same validation path. This is not a general EDIFACT translator or a certified carrier integration.
-- Actual SQL Server Developer stored procedures: atomic receipt/shipment/goods/audit writes, request-key replay, semantic deduplication across wire formats, source-version pinning and rowversion-based review.
-- Actual interactive Blazor screens for message inspection, quarantine review, receipt history, SQL airport lookup and failure evidence.
-- An independent Python oracle that reconstructs message meaning from original bytes and compares it with the persisted SQL projection.
+## Freight talk
 
-## Evidence
+The other half reads the messages shipping companies send each other, which look like `LOC+9+YYC::3'`. It’s a C# and SQL Server app that says what each line means, checks it, and keeps it safely.
 
-The checked-in [experiment](docs/evidence/experiment.json) ran against a local SQL Server container. The [database snapshot](docs/evidence/database-snapshot.json) contains the fictional receipt and relational rows used by the verifier.
+![A freight message on the left, what one line means in the middle, and the checks it passed on the right](docs/images/message.webp)
 
-| Check | Result |
-|---|---|
-| Concurrent delivery of one request key | 24 HTTP submissions → one receipt, 23 replays |
-| Equivalent EDI and JSON with distinct keys | 16 submissions → one interchange, 15 duplicate receipts |
-| Concurrent quarantine review | Eight requests with one rowversion → one update, seven conflicts |
-| Bounded ingress | Eight SQL lock waiters; ninth request → HTTP 429 |
-| SQL process kill | Exit 137; waiting and offline requests → HTTP 503 |
-| Persistent-volume restart | Committed totals retained; open transaction rolled back; retry accepted once |
-| Public reference comparison | All 86,402 rows × 11 imported fields matched the original CSV |
-| Projection comparison | Every recorded canonical payload, airport key, quantity, decimal mass and audit relationship verified |
+- **It shows you what’s wrong, and where.** A bad line count, a made-up airport or a message cut off halfway goes on hold, and nothing ships.
+- **Sending it twice is fine.** The same message sent 24 times at once was kept once. The same shipment written two different ways still counted once.
+- **The database was really killed partway.** Finished work was still there, half-done work was undone, and trying again kept the message once.
+- **A second program checks it.** Python reads the same messages its own way, and everything has to match what’s in the database.
 
-The measured load uses 512 fictional interchanges / 1,024 shipment rows at four client workers. Machine details, durations and latency percentiles are in the experiment JSON. This is a warm-cache loopback measurement, not a production capacity claim. Container termination does not test host power loss or storage-controller durability.
+![A message with the wrong number of lines, on hold, with the line that’s wrong picked out](docs/images/hold.webp)
 
-[Watch the actual operator walkthrough](docs/media/operator-walkthrough.mp4) · [WebM recording](docs/media/operator-walkthrough.webm) · [Screenshot index](docs/SCREENSHOTS.md)
+The shipments are made up. The 86,402 airports are real, from [OurAirports](https://ourairports.com/data/).
 
-## Run locally
+## Run it
 
-Requires an x64 Docker engine with Linux containers, Python 3.13 and .NET SDK 10.0.404. No cloud account or paid API is used. The SQL Server Developer image is pinned by digest; starting it accepts Microsoft's local development/testing EULA.
+You need Docker, Python 3.13 and .NET SDK 10.0.404. Starting the database accepts Microsoft’s licence for SQL Server Developer, which is free for development and testing.
 
-~~~text
-python scripts/bootstrap_dotnet.py
-python scripts/check_source.py
+```sh
 python scripts/lab.py start
 python scripts/lab.py init
 python scripts/lab.py serve
-~~~
+```
 
-Open **http://127.0.0.1:8817**. The bootstrap is optional when the pinned SDK is already installed. It downloads and verifies Microsoft's SDK into ignored .runtime, without modifying global settings.
+Then open http://127.0.0.1:8817. If you don’t have that SDK, `python scripts/bootstrap_dotnet.py` downloads it into `.runtime`.
 
-For tests and genuine browser captures:
+To count the slips again, which takes about 20 seconds: `dotnet run -c Release --project src/Freight.Tool -- slips`
 
-~~~text
-python -m pip install -r requirements-browser.txt
-python -m playwright install chromium
-python scripts/validate.py --capture
-python scripts/lab.py stop
-~~~
+<details>
+<summary><b>Good to know</b></summary>
 
-Stop the interactive server before running the full validation command. On Windows, an isolated Python environment is recommended; the validation script uses .runtime/browser-env when present. The [runbook](docs/RUNBOOK.md) covers setup, individual checks, API requests, recovery and cleanup.
+- A check digit that adds up doesn’t mean a number is real, only that it could be.
+- The numbers on the page are made up, apart from a few published examples in the tests.
+- It reads one strict kind of message, for sending freight by air (IFTMIN, version D.01B). It isn’t a translator for every kind, and no carrier has approved it.
+- Being on the airport list doesn’t mean an airport takes freight.
+- It was tested on one computer. Killing the database isn’t the same as cutting the power.
+- More: [how it’s built](docs/ARCHITECTURE.md), [the rules for messages](docs/PROTOCOL.md), [how to run it](docs/RUNBOOK.md), [what it guards against](docs/THREAT-MODEL.md), [where everything’s from](docs/PROVENANCE.md).
 
-## Technical notes
+</details>
 
-[Architecture and transaction boundary](docs/ARCHITECTURE.md) · [Restricted protocol contract](docs/PROTOCOL.md) · [Threat model and limits](docs/THREAT-MODEL.md) · [Sources and licences](docs/PROVENANCE.md)
+## Checking it
 
-Source code is MIT-licensed. OurAirports reference data retains its public-domain licence. Third-party tools retain their own terms.
+```sh
+dotnet test tests/Freight.Tests
+node --test wrong/digits.test.js
+python scripts/verify_evidence.py
+python scripts/validate.py
+```
+
+The last one needs Docker, and tries everything for real. The check digits are written in C# and again in JavaScript, and both have to agree.
+
+Code: [MIT](LICENSE). Airports: public domain. Fonts are under the SIL Open Font License.

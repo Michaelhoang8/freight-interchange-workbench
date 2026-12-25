@@ -10,7 +10,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--write", action="store_true", help="Record the artifacts from a newly completed run")
 args = parser.parse_args()
 paths = [ROOT / "data/source-manifest.json", ROOT / "data/airports.csv", ROOT / "data/OURAIRPORTS-LICENSE.txt"]
-for directory in ["data/fixtures", "docs/evidence", "docs/screenshots", "docs/media"]:
+for directory in ["data/fixtures", "docs/evidence"]:
     paths.extend(p for p in (ROOT / directory).glob("*") if p.is_file() and p != MANIFEST)
 inventory = {}
 for path in sorted(paths):

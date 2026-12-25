@@ -32,4 +32,4 @@ The application is a **trusted local demonstration with hostile-input handling**
 - SIGKILL tests a SQL Server process/container crash on the same Docker host and volume. It does not test host power loss, failed disks, filesystem corruption, backups, failover or production disaster recovery.
 - Benchmarks share a developer workstation with other activity. SQL cache and process warmup affect results. The checked-in experiment describes only that run.
 
-No real credentials, customer orders, personal contact data or private employer code are included. OurAirports descriptive metadata is public source material; every shipment and operational outcome shown here is generated test traffic.
+No real credentials, customer orders, or personal contact data are included. OurAirports descriptive metadata is public source material; every shipment and operational outcome shown here is generated test traffic.

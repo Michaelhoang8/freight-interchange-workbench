@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One wrong number</title>
+<style>
+@font-face{font-family:Shoulders;src:url(data:font/woff2;base64,@@SHOW@@);font-weight:100 900}
+@font-face{font-family:Barlow;src:url(data:font/woff2;base64,@@TEXT@@);font-weight:500}
+@font-face{font-family:Barlow;src:url(data:font/woff2;base64,@@BOLD@@);font-weight:700}
+:root{--sky:#b9e0f2;--ink:#10202e;--orange:#e4571b;--blue:#1b4b9b;--green:#17714a;--red:#b3203a;--yellow:#ffc928;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(#8fcdea,var(--sky) 420px,#e6f4f8 900px) no-repeat #4a4f55;color:var(--ink);font:500 18px/1.5 Barlow,sans-serif;overflow-x:hidden}
+main{max-width:1180px;margin:auto;padding:0 18px 60px}
+h1,h2{font-family:Shoulders,sans-serif;font-weight:900;line-height:1;margin:0;text-wrap:balance}
+h1{font-size:clamp(52px,9.4vw,124px);letter-spacing:-.01em}
+h2{font-size:clamp(34px,4.8vw,60px)}
+p{margin:12px 0 0;max-width:64ch}
+#top{padding:34px 14px 0;position:relative}
+#kinds{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+button{font:700 17px/1 Barlow,sans-serif;color:var(--ink);background:#fff;border:0;border-radius:5px;padding:12px 15px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+:focus-visible{outline:4px solid var(--yellow);outline-offset:2px}
+.box{--c:var(--orange);position:relative;color:#fff;padding:42px 46px 46px;border:16px solid;border-color:color-mix(in srgb,var(--c) 86%,#fff) color-mix(in srgb,var(--c) 78%,#000) color-mix(in srgb,var(--c) 66%,#000);
+background:repeating-linear-gradient(90deg,#0002 0 9px,transparent 9px 27px,#ffffff1c 27px 36px,transparent 36px 54px) var(--c)}
+.box+.box{margin-top:4px}
+/* the steel corners a crane grabs */
+.corner{position:absolute;width:44px;height:30px;background:color-mix(in srgb,var(--c) 60%,#000);display:grid;place-items:center}
+.corner::after{content:"";width:22px;height:11px;border-radius:6px;background:#0009}
+.corner:nth-of-type(1){left:-16px;top:-16px}.corner:nth-of-type(2){right:-16px;top:-16px}.corner:nth-of-type(3){left:-16px;bottom:-16px}.corner:nth-of-type(4){right:-16px;bottom:-16px}
+.blue{--c:var(--blue)}.green{--c:var(--green)}.white{--c:#dfe6ea;color:var(--ink)}
+#crane{height:96px;position:relative;margin-top:14px}
+#crane svg{position:absolute;inset:0;width:100%;height:100%}
+#hung{transition:transform .5s cubic-bezier(.3,1.5,.6,1)}
+#hung.gone{transform:translateY(-34px) rotate(-.7deg)}
+#hung.held{animation:held .4s}
+@keyframes held{25%{transform:translateX(-9px)}60%{transform:translateX(7px)}}
+#number{padding-bottom:32px;display:flex;justify-content:center;align-items:stretch;flex-wrap:nowrap;margin-top:4px}
+.d{display:grid;justify-items:center;grid-template-rows:auto auto auto}
+.d b{font:900 var(--size)/1 Shoulders,sans-serif;font-variant-numeric:tabular-nums;padding:0 .04em;min-width:.55em;text-align:center}
+.d.last b{outline:.05em solid #fff;outline-offset:-.02em;margin-left:.14em}
+.d.off b{color:var(--yellow)}
+.d.off.last b{outline-color:var(--yellow)}
+.d button,.swap{background:#0004;color:#fff;font-size:14px;padding:0;width:32px;height:30px;border-radius:4px}
+.d button:hover,.swap:hover{background:#0008}
+.d.fixed button{visibility:hidden}
+.swap{align-self:end;width:34px;height:26px;margin:0 -17px;transform:translateY(31px)}
+#lamp{display:flex;align-items:center;gap:18px;justify-content:center;margin-top:20px;min-height:66px;font:900 clamp(26px,4vw,46px)/1.05 Shoulders,sans-serif;text-align:center}
+#lamp::before{content:"";width:42px;height:42px;border-radius:50%;flex:none;background:var(--l,#fff);box-shadow:0 0 0 6px #0005,0 0 34px var(--l,#fff)}
+#lamp.held{--l:#ff2d3f}#lamp.gone{--l:var(--yellow)}#lamp.fine{--l:#6dff9f}
+#tools{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+#hint{text-align:center;margin:14px auto 0}
+table{width:100%;border-collapse:collapse;margin-top:26px;font-size:18px}
+th{text-align:left;font-weight:700;padding:8px 14px 10px 0;vertical-align:bottom}
+td{padding:9px 14px 9px 0;border-top:2px solid #ffffff44;vertical-align:middle}
+td:first-child{font-weight:700;width:29%}
+.miss{font:900 clamp(20px,2.7vw,32px)/1 Shoulders,sans-serif;display:block;white-space:nowrap}
+.miss.none{color:#8dffb6}
+.why{font-size:16px}
+#yard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:34px;margin-top:22px;align-items:start}
+#grid{display:grid;grid-template-columns:repeat(11,clamp(24px,3.9vw,44px));gap:3px}
+#grid span{aspect-ratio:1.15;display:grid;place-items:center;font:900 clamp(16px,2.1vw,24px)/1 Shoulders,sans-serif;border-radius:3px;background:#0003}
+#grid .h{background:none;opacity:.8}
+#grid .on{background:var(--yellow);color:var(--ink);outline:3px solid #fff}
+#grid .was{background:#ffffff4d}
+#steps{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+#steps li{background:#0003;border-radius:4px;padding:5px 10px;font-weight:700}
+#steps li.on{background:var(--yellow);color:var(--ink)}
+input{font:900 34px Shoulders,sans-serif;letter-spacing:.06em;width:min(100%,330px);padding:8px 14px;border:0;border-radius:5px;color:var(--ink);background:#fff;margin-top:6px}
+label{font-weight:700;display:block;margin-top:14px}
+ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:11px;max-width:70ch}
+small{display:block;font-size:16px;max-width:76ch;margin-top:24px}
+a{color:inherit}
+@media(max-width:760px){
+body{font-size:17px}
+main{padding-inline:8px}
+.box{padding:30px 14px 34px;border-width:11px}
+.corner{width:32px;height:22px}
+.corner:nth-of-type(odd){left:-11px}.corner:nth-of-type(even){right:-11px}.corner:nth-of-type(-n+2){top:-11px}.corner:nth-of-type(n+3){bottom:-11px}
+#crane{height:60px}
+#number{flex-wrap:wrap;row-gap:38px}
+.d b{padding:0}
+.d button{width:25px}
+.swap{width:26px;margin:0 -13px;font-size:12px}
+#yard{grid-template-columns:minmax(0,1fr);gap:20px}
+#grid{grid-template-columns:repeat(11,minmax(0,1fr))}
+table,tbody,tr,td{display:block}thead{display:none}
+tr{border-top:2px solid #ffffff44;padding:10px 0}td{border:0;padding:3px 0;width:auto!important}
+td[data-h]::before{content:attr(data-h);display:block;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<main>
+<section id="top">
+<h1>One wrong number</h1>
+<p>Type a long number and one day you’ll get a digit wrong. So the last digit is a trick: it’s worked out from all the others. Change anything and it stops adding up. Usually.</p>
+<div id="kinds"></div>
+<div id="crane" aria-hidden="true"><svg viewBox="0 0 1000 96" preserveAspectRatio="none"><path d="M500-20L30 96M500-20L970 96M500-20L330 96M500-20L670 96" stroke="#10202e" stroke-width="3" vector-effect="non-scaling-stroke" fill="none"/></svg></div>
+</section>
+<section class="box" id="hung">
+<i class="corner"></i><i class="corner"></i><i class="corner"></i><i class="corner"></i>
+<div id="number"></div>
+<div id="lamp" role="status" aria-live="polite"></div>
+<div id="tools"><button id="slip">Make a slip</button><button id="sneak">Make one that gets through</button><button id="fix">Put it back</button></div>
+<p id="hint"></p>
+</section>
+<section class="box blue">
+<i class="corner"></i><i class="corner"></i><i class="corner"></i><i class="corner"></i>
+<h2>Which ones let you down</h2>
+<p id="how"></p>
+<table><thead><tr><th>Kind of number</th><th>One digit wrong</th><th>Two next to each other swapped</th><th>What gets past it</th></tr></thead><tbody id="score"></tbody></table>
+</section>
+<section class="box green">
+<i class="corner"></i><i class="corner"></i><i class="corner"></i><i class="corner"></i>
+<h2>The one that misses nothing</h2>
+<p>You don’t need two extra digits, or an X. You need this table, which a mathematician named Michael Damm published in 2004. Start in row 0. Look along to your first digit, and the number you find is your next row. Wherever you end up is the last digit.</p>
+<div id="yard"><div id="grid" aria-hidden="true"></div><div>
+<label for="mine">Try your own number</label>
+<input id="mine" inputmode="numeric" maxlength="14" value="5724" autocomplete="off">
+<ol id="steps"></ol>
+<p id="end" aria-live="polite"></p>
+<p>One wrong digit always sends you to a different row, and you can never get back. Swapping two neighbours does too.</p>
+</div></div>
+</section>
+<section class="box white">
+<i class="corner"></i><i class="corner"></i><i class="corner"></i><i class="corner"></i>
+<h2>Where this gets used</h2>
+<ul>
+<li><b>Typing in orders.</b> Account, part and shipment numbers with a check digit catch the mistake while you’re still on the page.</li>
+<li><b>Shipping.</b> One wrong digit on a container and it’s the wrong container. The messages that go between shipping companies do the same trick: the last line says how many lines there should be.</li>
+<li><b>Making up your own numbers.</b> If you’re giving out ticket or member numbers, add one of these. Pick the one that misses nothing.</li>
+</ul>
+<small>For each kind, the program took a million numbers in a row and made every slip there is in the last seven places: 63 million wrong digits and 5.4 million swaps. A slip counts as caught if the number stops adding up. The rules are the public ones: ISO 6346 for containers, IATA’s for air waybills, EAN-13 for barcodes, Luhn’s for cards, and ISBN-10 for books printed before 2007. The numbers here are made up. A right check digit doesn’t mean a number is real, only that it could be.</small>
+</section>
+</main>
+<script id="data" type="application/json">@@DATA@@</script>
+<script type="module">
+@@CODE@@
+</script>
+</html>

@@ -51,6 +51,14 @@ app.Use(async (context, next) =>
     catch (Exception failure) when (failure is ArgumentException or JsonException or ProfileFailure or FormatException)
     { await Error(context, 400, "Request differs from the documented contract"); }
 });
+app.MapGet("/wrong", (HttpContext context) =>
+{
+    // One file with its own script, style, fonts and numbers, and nothing from anywhere else.
+    context.Response.Headers.ContentSecurityPolicy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+    return Results.File(Path.Combine(Path.GetFullPath(root), "wrong/index.html"), "text/html; charset=utf-8");
+});
+app.MapGet("/fonts/{name:regex(^(Shoulders|Barlow|BarlowBold)$)}", (string name) =>
+    Results.File(Path.Combine(Path.GetFullPath(root), "wrong/page", name + ".woff2"), "font/woff2"));
 app.UseStaticFiles();
 app.MapStaticAssets();
 app.UseAntiforgery();

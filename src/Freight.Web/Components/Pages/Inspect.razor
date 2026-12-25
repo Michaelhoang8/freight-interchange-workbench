@@ -1,27 +1,27 @@
 @page "/"
 @inject ProjectFiles Files
 @inject Ingress Ingress
-<PageTitle>Freight · Interchange inspector</PageTitle>
-<div class="page-heading"><div><span class="eyebrow">TRANSPORT INSTRUCTIONS</span><h1>Interchange inspector</h1></div><span class="profile-label">AIR FREIGHT / 01B / V1</span></div>
+<PageTitle>Read a message</PageTitle>
+<div class="page-heading"><div><h1>What does it say?</h1><p>Shipping companies send each other messages like this. Pick a line to see what it means.</p></div></div>
 <div class="toolbar">
-    <label class="fixture-picker">Fixture<select value="@fixture" @onchange="Load"><option value="accepted.edi">Canadian air freight</option><option value="wrong-count.edi">Incorrect segment count</option><option value="unknown-airport.edi">Unknown airport</option><option value="control-conflict.edi">Reused control reference</option><option value="canonical.json">Equivalent JSON</option><option value="dangling-release.edi">Truncated wire</option><option value="corrected.edi">Corrected fixture</option></select></label>
-    <button class="secondary" @onclick="() => editing = !editing">@(editing ? "Close editor" : "Edit wire")</button>
-    <label class="upload-button">Open file<InputFile OnChange="Upload" accept=".edi,.json" /></label>
-    <span class="toolbar-spacer"></span><button class="primary" @onclick="Record" disabled="@busy">@(busy ? "Recording…" : "Record receipt")</button>
+    <label class="fixture-picker">Message<select value="@fixture" @onchange="Load"><option value="accepted.edi">A good one</option><option value="wrong-count.edi">Wrong number of lines</option><option value="unknown-airport.edi">An airport that isn’t there</option><option value="control-conflict.edi">A number used twice</option><option value="canonical.json">The same one as JSON</option><option value="dangling-release.edi">Cut off at the end</option><option value="corrected.edi">The fixed one</option></select></label>
+    <button class="secondary" @onclick="() => editing = !editing">@(editing ? "Done editing" : "Edit it")</button>
+    <label class="upload-button">Open a file<InputFile OnChange="Upload" accept=".edi,.json" /></label>
+    <span class="toolbar-spacer"></span><button class="primary" @onclick="Record" disabled="@busy">@(busy ? "Keeping it" : "Keep it")</button>
 </div>
 @if (editing)
 {
-    <div class="editor"><label for="raw-editor">@(format == "json" ? "Original JSON" : "Original ISO-8859-1 wire")</label><textarea id="raw-editor" spellcheck="false" @bind="text"></textarea><button class="secondary" @onclick="InspectText">Inspect changes</button></div>
+    <div class="editor"><label for="raw-editor">@(format == "json" ? "The message, as JSON" : "The message")</label><textarea id="raw-editor" spellcheck="false" @bind="text"></textarea><button class="secondary" @onclick="InspectText">Read it again</button></div>
 }
 @if (error is not null) { <div class="alert" role="alert">@error</div> }
 @if (inspection is not null)
 {
-    <div class="envelope-bar"><div><span>Sender</span><b>@(inspection.Interchange?.Sender ?? "Unparsed")</b></div><div><span>Control reference</span><b>@(inspection.Interchange?.ControlReference ?? "Unparsed")</b></div><div><span>Messages</span><b>@(inspection.Interchange?.Messages.Count.ToString() ?? "—")</b></div><div class="envelope-scope">Generated test traffic</div></div>
+    <div class="envelope-bar"><div><span>From</span><b>@(inspection.Interchange?.Sender ?? "Can’t tell")</b></div><div><span>Message number</span><b>@(inspection.Interchange?.ControlReference ?? "Can’t tell")</b></div><div><span>Shipments</span><b>@(inspection.Interchange?.Messages.Count.ToString() ?? "Can’t tell")</b></div></div>
     <InspectionView Inspection="inspection" Raw="@text" />
 }
-<div class="record-bar"><label>Request key<input aria-label="Idempotency request key" @bind="requestKey" maxlength="80" /></label>
-    @if (saved is not null) { <span class="saved-state @saved.Detail.Receipt.State.ToLowerInvariant()">@saved.Detail.Receipt.State @(saved.Recorded.Replayed ? "· replayed" : "· committed")</span><a href="@($"/receipts/{saved.Recorded.Id}")">Open receipt</a> }
-    else { <span>Inspecting does not write to SQL Server.</span> }
+<div class="record-bar"><label>Name for this one<input @bind="requestKey" maxlength="80" /></label>
+    @if (saved is not null) { <span class="saved-state @saved.Detail.Receipt.State.ToLowerInvariant()">@(saved.Detail.Receipt.State switch { "Accepted" => "Accepted", "Duplicate" => "Had it already", _ => "On hold" })@(saved.Recorded.Replayed ? ", same as before" : "")</span><a href="@($"/receipts/{saved.Recorded.Id}")">See it</a> }
+    else { <span>Nothing is saved until you keep it.</span> }
 </div>
 
 @code {
@@ -45,20 +45,20 @@
     private async Task InspectText()
     {
         try { inspection = await Ingress.InspectAsync(Encode(), format); saved = null; error = null!; }
-        catch (Exception failure) when (failure is ArgumentException or Ingress.Busy) { error = "Input cannot be inspected: check encoding and available capacity."; }
+        catch (Exception failure) when (failure is ArgumentException or Ingress.Busy) { error = "That can’t be read. It may have characters this kind of message doesn’t allow."; }
     }
     private async Task Record()
     {
         busy = true; error = null!;
         try { var outcome = await Ingress.RecordAsync(requestKey, Encode(), format); saved = new Saved(outcome.Recorded, outcome.Detail); inspection = await Ingress.InspectAsync(outcome.Detail.Raw, format); inspection = inspection with { Diagnostics = outcome.Detail.Diagnostics }; }
-        catch (Microsoft.Data.SqlClient.SqlException failure) when (failure.Number == 51001) { error = "This request key already belongs to different bytes. Use a new key for a new submission."; }
-        catch (Microsoft.Data.SqlClient.SqlException) { error = "SQL Server is unavailable. Keep this request key and retry."; }
-        catch (Exception failure) when (failure is ArgumentException or Ingress.Busy) { error = "Input is invalid or ingress is busy. Retry with the same key."; }
+        catch (Microsoft.Data.SqlClient.SqlException failure) when (failure.Number == 51001) { error = "That name belongs to a different message. Use a new one."; }
+        catch (Microsoft.Data.SqlClient.SqlException) { error = "Can’t reach the database. Keep the same name and try again."; }
+        catch (Exception failure) when (failure is ArgumentException or Ingress.Busy) { error = "It’s busy, or the message can’t be read. Try again with the same name."; }
         finally { busy = false; }
     }
     private async Task Upload(InputFileChangeEventArgs args)
     {
         try { await using Stream stream = args.File.OpenReadStream(Contract.MaxBytes); using var memory = new MemoryStream(); await stream.CopyToAsync(memory); format = args.File.Name.EndsWith(".json", StringComparison.OrdinalIgnoreCase) ? "json" : "edifact"; text = (format == "json" ? new UTF8Encoding(false, true) : Encoding.Latin1).GetString(memory.ToArray()); fixture = ""; requestKey = "operator:" + Guid.NewGuid().ToString("N"); await InspectText(); }
-        catch (Exception failure) when (failure is IOException or ArgumentException) { error = "File exceeds 128 KiB or has invalid encoding."; }
+        catch (Exception failure) when (failure is IOException or ArgumentException) { error = "That file is over 128 KB, or isn’t text this can read."; }
     }
 }

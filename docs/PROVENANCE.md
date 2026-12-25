@@ -18,7 +18,9 @@ The source was retrieved over verified TLS from raw.githubusercontent.com. The m
 
 [Fixture manifest](../data/fixtures/manifest.json) lists each original test message, purpose, byte count and SHA-256. [Fixture generator](../scripts/make_fixtures.py) and the independent expected canonical record are included. Benchmark controls and request keys are generated per run. All sender, consignee, shipper and operator labels are local test identities.
 
-Screenshots and video are captured from the real local Blazor app by [browser_check.py](../scripts/browser_check.py), with actual SQL writes and review. They are not mockups, reconstructed screenshots or evidence of employment. The MP4 is a format conversion of the original WebM capture.
+The pictures in `docs/images` show the app reading those test messages.
+
+`wrong/results.json` is written by `dotnet run --project src/Freight.Tool -- slips`. It holds counts only; no real container, card or account number is in it. The rules it follows are ISO 6346, IATA's modulus 7 for air waybills, GS1's EAN-13, Luhn's formula (ISO/IEC 7812-1), ISBN-10, and the table in H. Michael Damm, "Total anti-symmetrische Quasigruppen", 2004. The page's fonts, Big Shoulders and Barlow, are under the SIL Open Font License, with the texts in `wrong/page`.
 
 ## Toolchain
 

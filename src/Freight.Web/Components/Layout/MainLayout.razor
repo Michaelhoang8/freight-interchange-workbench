@@ -1,14 +1,13 @@
 @inherits LayoutComponentBase
 <div class="shell" data-interactive="@interactive.ToString().ToLowerInvariant()">
     <header class="masthead">
-        <a class="brand" href="/" aria-label="Freight interchange home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><strong>Freight</strong><span>interchange</span></a>
-        <nav aria-label="Main navigation"><NavLink href="/" Match="NavLinkMatch.All">Inspect</NavLink><NavLink href="/receipts">Receipts</NavLink><NavLink href="/reference">Reference</NavLink><NavLink href="/evidence">Evidence</NavLink></nav>
-        <span class="scope-label">LOCAL TEST ENVIRONMENT</span>
+        <a class="brand" href="/">Freight talk</a>
+        <nav aria-label="Pages"><NavLink href="/" Match="NavLinkMatch.All">Read a message</NavLink><NavLink href="/receipts">Kept messages</NavLink><NavLink href="/reference">Airports</NavLink><NavLink href="/evidence">What was tried</NavLink><a href="/wrong" target="_top" data-enhance-nav="false">One wrong number</a></nav>
     </header>
     <main>@Body</main>
-    <footer class="footer"><span>IFTMIN D.01B · restricted partner profile</span><span>Fictional shipment traffic · OurAirports reference</span><a href="/api/source">Source manifest</a></footer>
+    <footer class="footer"><span>The shipments are made up. The airports are real.</span><a href="/api/source">Where the airports are from</a></footer>
 </div>
-<div id="blazor-error-ui">The connection was interrupted. <a href="">Reload the workbench</a></div>
+<div id="blazor-error-ui">The connection dropped. <a href="">Load it again</a></div>
 @code {
     private bool interactive;
     protected override void OnAfterRender(bool firstRender)

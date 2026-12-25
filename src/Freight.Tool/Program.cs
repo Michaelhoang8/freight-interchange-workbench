@@ -5,7 +5,14 @@ using Microsoft.Data.SqlClient;
 
 string root = Environment.GetEnvironmentVariable("FREIGHT_ROOT") ?? Directory.GetCurrentDirectory();
 string Required(string name) => Environment.GetEnvironmentVariable(name) ?? throw new ArgumentException($"Set {name}; use scripts/lab.py for disposable local credentials");
-if (args.Length == 0) throw new ArgumentException("Commands: init | inspect file [format] | seed | totals | hold-transaction file key marker");
+if (args.Length == 0) throw new ArgumentException("Commands: init | inspect file [format] | slips | seed | totals | hold-transaction file key marker");
+if (args[0] == "slips")
+{
+    // Six million numbers, with every slip in each. Takes about 20 seconds.
+    var scores = CheckDigits.Kinds.AsParallel().AsOrdered().Select(CheckDigits.Try).ToList();
+    await File.WriteAllTextAsync(Path.Combine(root, "wrong/results.json"), JsonSerializer.Serialize(scores, new JsonSerializerOptions(JsonSerializerDefaults.Web)) + "\n");
+    return;
+}
 AirportCatalog catalog = AirportCatalog.Load(Path.Combine(root, "data"));
 var inspector = new Inspector(catalog);
 if (args[0] == "init")

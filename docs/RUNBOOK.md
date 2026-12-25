@@ -43,7 +43,7 @@ python -m venv .runtime/browser-env
 python scripts/validate.py --capture
 ~~~
 
-Validation restores locked NuGet dependencies, builds, initializes SQL, runs C# unit and real SQL tests, exercises actual HTTP, kills/restarts the owned SQL process, runs the independent oracle and corruption tests, then drives Blazor and captures screenshots/video. All application subprocesses stop when their tests finish; the SQL container remains available until explicitly stopped.
+Validation restores locked NuGet dependencies, builds, initializes SQL, runs C# unit and real SQL tests, exercises actual HTTP, kills/restarts the owned SQL process, runs the independent oracle and corruption tests, then drives Blazor and saves pictures and a recording in `.runtime`. All application subprocesses stop when their tests finish; the SQL container remains available until explicitly stopped.
 
 Tests require actual SQL. An unavailable engine is a failure, never a skip or an in-memory substitution. Tests add clearly named fictional records. Repeated complete runs accumulate records; experiment baselines and final totals describe the exact run. For a fresh database, remove and recreate only the owned lab resources.
 
